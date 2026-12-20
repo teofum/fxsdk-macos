@@ -1,0 +1,25 @@
+diff --git a/CMakeLists.txt b/CMakeLists.txt
+index cf53515..5b7d906 100644
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -21,7 +21,7 @@ set(CMAKE_INSTALL_MESSAGE LAZY)
+ set(SRC "${CMAKE_CURRENT_SOURCE_DIR}")
+ set(BIN "${CMAKE_CURRENT_BINARY_DIR}")
+ 
+-add_compile_options(-Wall -Wextra -std=c11 -Og -g -D_GNU_SOURCE)
++add_compile_options(-Wall -Wextra -std=c11 -Og -g -D_GNU_SOURCE -D_DARWIN_C_SOURCE)
+ 
+ # fxgxa
+ add_executable(fxgxa fxgxa/dump.c fxgxa/edit.c fxgxa/file.c fxgxa/icon.c
+diff --git a/fxsdk/gdb-bridge.c b/fxsdk/gdb-bridge.c
+index 4bfa693..39d27b9 100644
+--- a/fxsdk/gdb-bridge.c
++++ b/fxsdk/gdb-bridge.c
+@@ -1,6 +1,7 @@
+ #include <assert.h>
+ #include <stdio.h>
+ #include <stdlib.h>
++#include <string.h>
+ #include <sys/ioctl.h>
+ #include <sys/socket.h>
+ #include <sys/un.h>

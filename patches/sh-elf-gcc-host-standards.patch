@@ -1,0 +1,13 @@
+diff --git a/configure.sh b/configure.sh
+index 4233f10..fe07251 100755
+--- a/configure.sh
++++ b/configure.sh
+@@ -155,6 +155,8 @@ elif [[ "$SYSROOT_GCC_VERSION" != "$VERSION" ]]; then
+     --disable-threads                       \
+     --disable-libstdcxx-verbose             \
+     --enable-cxx-flags="-fno-exceptions"    \
++    CC="cc -std=gnu17"                      \
++    CXX="c++ -std=gnu++14"                  \
+     $EXTRA_ARGS
+   cd ..
+ else
