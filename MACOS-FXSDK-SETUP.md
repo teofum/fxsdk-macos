@@ -7,12 +7,13 @@ This guide describes setting up the CASIO fxSDK toolchain on macOS (Apple Silico
 Install the build/runtime dependencies and the GNU tools that macOS either lacks or ships too old:
 
 ```fish
-brew install cmake pkgconf libpng libusb sdl2 ncurses gnu-getopt \
+brew install bash cmake pkgconf libpng libusb sdl2 ncurses gnu-getopt \
     pillow texinfo make gettext
 ```
 
 Notes:
 
+- `bash` provides GNU Bash 5.x. macOS ships Bash 3.2 at `/bin/bash`, which lacks `${var^^}` uppercase expansion and causes `bad substitution` in the fxSDK shell scripts. The scripts use `#!/usr/bin/env bash`, so installing Homebrew `bash` (linked into `/opt/homebrew/bin`, which should come before `/bin` in `PATH`) is enough; no script patching is needed.
 - `ncurses` is keg-only; the setup script puts its pkg-config directory on `PKG_CONFIG_PATH`.
 - `gnu-getopt` is keg-only; make sure `/opt/homebrew/opt/gnu-getopt/bin` is on `PATH`.
 - `pillow` supplies Python Pillow for `fxconv`; it pulls in/uses the Homebrew Python.
