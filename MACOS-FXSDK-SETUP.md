@@ -1,6 +1,6 @@
 # Building the CASIO fxSDK toolchain on macOS (Apple Silicon)
 
-This guide describes setting up the CASIO fxSDK toolchain on macOS (Apple Silicon) using GiteaPC, GitHub mirrors where available, and the original forge repos for the two unmirrored repositories. An optional backup tarball can replace the two forge clones.
+This guide describes setting up the CASIO fxSDK toolchain on macOS (Apple Silicon) using GiteaPC, GitHub mirrors where available, and the original forge repos for the two unmirrored repositories. An optional `--forge` flag switches all mirrored repos to the original git forge, and an optional backup tarball can replace the two forge clones.
 
 ## 1. Prerequisites (Homebrew)
 
@@ -40,6 +40,8 @@ GiteaPC installs into `~/.local/share/giteapc/<owner>/<repo>` and `~/.local/bin`
 
 `OpenLibm` and `sh-elf-binutils` have no peltlasvulpine mirror. The script accepts an optional backup tarball containing top-level `OpenLibm/` and `sh-elf-binutils/` GiteaPC trees. If the tarball is omitted or unavailable, the script clones both from `https://git.planet-casio.com/Lephenixnoir/...git` instead.
 
+Passing `--forge` makes the script clone all five mirrored repositories (`GiteaPC`, `fxsdk`, `gint`, `fxlibc`, `sh-elf-gcc`) from `https://git.planet-casio.com/...` rather than the GitHub mirrors, in case the mirrors disappear or go stale. `OpenLibm` and `sh-elf-binutils` still use a supplied backup tarball if present, otherwise the forge.
+
 ## 3. Patches
 
 Keep the `patches/` directory next to `setup-fxsdk-macos.fish`. All patches are ordinary `git apply` patches.
@@ -63,8 +65,8 @@ No file patch is needed for gint, OpenLibm, or fxlibc. However, fxlibc must be c
 
 The script does the following:
 
-1. Clone/install GiteaPC from its mirror and run `make install PREFIX=$HOME/.local`.
-2. Clone the four mirrored source repos into the GiteaPC tree; extract the backup tarball or clone `OpenLibm` and `sh-elf-binutils` from the forge.
+1. Clone/install GiteaPC from its GitHub mirror (or the original forge with `--forge`) and run `make install PREFIX=$HOME/.local`.
+2. Clone the four mirrored source repos into the GiteaPC tree (from the forge with `--forge`); extract the backup tarball or clone `OpenLibm` and `sh-elf-binutils` from the forge.
 3. Apply `fxsdk-macos-build-fixes.patch`.
 4. Build/install fxsdk with the `:noudisks2` configuration (macOS has no UDisks2).
 5. Apply `sh-elf-gcc-host-standards.patch`.
@@ -89,8 +91,11 @@ From a clean GiteaPC directory (remove an old `~/.local/share/giteapc` first if 
 ```fish
 cd /path/to/fxsdk-macos
 fish setup-fxsdk-macos.fish
-# or, to use the optional backup tarball instead of cloning OpenLibm/binutils from the forge:
+# use the original git forge instead of the GitHub mirrors:
+fish setup-fxsdk-macos.fish --forge
+# optionally use a backup tarball instead of cloning OpenLibm/binutils from the forge:
 fish setup-fxsdk-macos.fish /path/to/backup.tar.gz
+fish setup-fxsdk-macos.fish --forge /path/to/backup.tar.gz
 ```
 
 The script assumes the Homebrew packages and `PATH` from section 1 are already set up.

@@ -1,8 +1,28 @@
 #!/usr/bin/env fish
-# Usage: fish setup-fxsdk-macos.fish [path/to/backup.tar.gz]
+# Usage: fish setup-fxsdk-macos.fish [--forge] [path/to/backup.tar.gz]
 # Run from a clean ~/.local/share/giteapc; Homebrew deps + PATH already set up.
+# --forge clones all mirrored repos from git.planet-casio.com instead of GitHub.
 
-set -l backup $argv[1]
+set -l backup ""
+set -l forge_mode 0
+for arg in $argv
+    switch $arg
+        case --forge --original-forge
+            set forge_mode 1
+        case -h --help
+            echo "Usage: fish setup-fxsdk-macos.fish [--forge] [path/to/backup.tar.gz]"
+            echo "  --forge  clone repositories from git.planet-casio.com instead of GitHub mirrors"
+            exit 0
+        case '*'
+            if test -z "$backup"
+                set backup $arg
+            else
+                echo "Unexpected argument: $arg" >&2
+                exit 1
+            end
+    end
+end
+
 set -l script_dir (cd (dirname (status -f)); and pwd)
 set -l patches $script_dir/patches
 
@@ -18,7 +38,7 @@ fish_add_path $HOME/.local/bin
 set -g root $HOME/.local/share/giteapc
 mkdir -p $root/Lephenixnoir $root/Vhex-Kernel-Core
 
-function clone_mirror
+function clone_repo
     set -l owner $argv[1]
     set -l name $argv[2]
     set -l url $argv[3]
@@ -29,15 +49,29 @@ function clone_mirror
     end
 end
 
+set -l github https://github.com/peltlasvulpine
+set -l forge https://git.planet-casio.com
+
 # 1. GiteaPC
-clone_mirror Lephenixnoir GiteaPC https://github.com/peltlasvulpine/GiteaPC-mirror.git
+if test $forge_mode -eq 1
+    clone_repo Lephenixnoir GiteaPC $forge/Lephenixnoir/GiteaPC.git
+else
+    clone_repo Lephenixnoir GiteaPC $github/GiteaPC-mirror.git
+end
 make -C $root/Lephenixnoir/GiteaPC install PREFIX=$HOME/.local
 
-# 2. Mirrored repos
-clone_mirror Lephenixnoir fxsdk https://github.com/peltlasvulpine/fxsdk-mirror.git
-clone_mirror Lephenixnoir gint https://github.com/peltlasvulpine/gint-mirror.git
-clone_mirror Lephenixnoir sh-elf-gcc https://github.com/peltlasvulpine/sh-elf-gcc-mirror.git
-clone_mirror Vhex-Kernel-Core fxlibc https://github.com/peltlasvulpine/fxlibc-mirror.git
+# 2. Mirrored repos (or original forge with --forge)
+if test $forge_mode -eq 1
+    clone_repo Lephenixnoir fxsdk $forge/Lephenixnoir/fxsdk.git
+    clone_repo Lephenixnoir gint $forge/Lephenixnoir/gint.git
+    clone_repo Lephenixnoir sh-elf-gcc $forge/Lephenixnoir/sh-elf-gcc.git
+    clone_repo Vhex-Kernel-Core fxlibc $forge/Vhex-Kernel-Core/fxlibc.git
+else
+    clone_repo Lephenixnoir fxsdk $github/fxsdk-mirror.git
+    clone_repo Lephenixnoir gint $github/gint-mirror.git
+    clone_repo Lephenixnoir sh-elf-gcc $github/sh-elf-gcc-mirror.git
+    clone_repo Vhex-Kernel-Core fxlibc $github/fxlibc-mirror.git
+end
 
 # 3. Repos without a GitHub mirror: backup tarball if given, else original forge
 if test -n "$backup"; and test -f "$backup"
